@@ -1,4 +1,5 @@
 using Godot;
+using ChampionBoxing.Network;
 
 namespace ChampionBoxing.Core;
 
@@ -15,7 +16,6 @@ public partial class GameManager : Node
 
     private GameState _currentState = GameState.MainMenu;
     private NetworkManager _networkManager;
-    private GameMode _gameMode;
 
     public GameState CurrentState => _currentState;
 
@@ -60,7 +60,8 @@ public partial class GameManager : Node
     private void OnNetworkStateChanged(long state)
     {
         var netState = (NetworkManager.ConnectionState)state;
-        if (netState == NetworkManager.ConnectionState.Connected && _currentState == GameState.Lobby)
+        if (netState == NetworkManager.ConnectionState.Connected &&
+            _currentState == GameState.Lobby)
         {
             // Stay in lobby until host starts
         }
