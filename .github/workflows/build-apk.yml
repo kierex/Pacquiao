@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   build:
-    name: Build APK (Godot 4.3 + .NET 8)
+    name: Build APK (Godot 4.3 Mono + .NET 8)
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -18,6 +18,8 @@ jobs:
       GODOT_VERSION_FULL: "4.3.stable"
       DOTNET_VERSION: "8.0.x"
       PROJECT_PATH: "."
+      ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
+      ANDROID_HOME: "/usr/local/lib/android/sdk"
 
     steps:
       - name: Checkout repository
@@ -43,6 +45,7 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
+          yes | sdkmanager --licenses >/dev/null || true
           sdkmanager \
             "platforms;android-34" \
             "build-tools;34.0.0" \
@@ -56,29 +59,45 @@ jobs:
           path: |
             ~/.local/share/godot
             /tmp/godot
-          key: godot-${{ env.GODOT_VERSION_FULL }}-${{ runner.os }}-${{ hashFiles('**/project.godot') }}
+          key: godot-mono-${{ env.GODOT_VERSION_FULL }}-${{ runner.os }}-${{ hashFiles('**/project.godot') }}
           restore-keys: |
-            godot-${{ env.GODOT_VERSION_FULL }}-${{ runner.os }}-
+            godot-mono-${{ env.GODOT_VERSION_FULL }}-${{ runner.os }}-
 
-      - name: Download Godot 4.3 Headless
+      - name: Download Godot 4.3 Mono
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
+          set -e
           mkdir -p /tmp/godot
           cd /tmp/godot
-          wget -q "https://github.com/godotengine/godot-builds/releases/download/${{ env.GODOT_VERSION_FULL }}/Godot_v${{ env.GODOT_VERSION_FULL }}_linux.x86_64.zip"
-          unzip -q "Godot_v${{ env.GODOT_VERSION_FULL }}_linux.x86_64.zip"
-          mv "Godot_v${{ env.GODOT_VERSION_FULL }}_linux.x86_64" godot
-          chmod +x godot
 
-      - name: Download Export Templates
+          wget --retry-connrefused --tries=5 \
+            "https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_mono_linux_x86_64.zip" \
+            -O godot-mono.zip
+
+          unzip -q godot-mono.zip
+          chmod +x Godot_v4.3-stable_mono_linux.x86_64
+          mv Godot_v4.3-stable_mono_linux.x86_64 godot
+
+      - name: Download Godot Export Templates
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
+          set -e
           mkdir -p /tmp/godot/templates
           cd /tmp/godot/templates
-          wget -q "https://github.com/godotengine/godot-builds/releases/download/${{ env.GODOT_VERSION_FULL }}/Godot_v${{ env.GODOT_VERSION_FULL }}_export_templates.tpz"
-          unzip -q "Godot_v${{ env.GODOT_VERSION_FULL }}_export_templates.tpz"
-          mkdir -p ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION_FULL }}
-          mv templates/* ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION_FULL }}/
+
+          wget --retry-connrefused --tries=5 \
+            "https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_mono_export_templates.tpz" \
+            -O export_templates.tpz
+
+          unzip -q export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          mv templates/* ~/.local/share/godot/export_templates/4.3.stable/
+
+      - name: Restore Godot cache after cache hit
+        if: steps.cache-godot.outputs.cache-hit == 'true'
+        run: |
+          test -x /tmp/godot/godot
+          test -d ~/.local/share/godot/export_templates/4.3.stable
 
       - name: Generate Debug Keystore
         run: |
