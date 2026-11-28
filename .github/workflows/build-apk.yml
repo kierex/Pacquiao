@@ -41,9 +41,13 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          api-level: 34
-          ndk-version: r26d
-          build-tools-version: 34.0.0
+          cmdline-tools-version: 'latest'
+          accept-android-sdk-licenses: true
+          packages: |
+            platforms;android-34
+                        build-tools;34.0.0
+            ndk;26.1.10909125
+            cmake;3.22.1
 
       # --- Cache Godot ---
       - name: Cache Godot
@@ -93,32 +97,13 @@ jobs:
       - name: Restore .NET packages
         run: |
           cd ${{ env.PROJECT_PATH }}
-          /opt/dotnet/dotnet restore ChampionBoxing.csproj
+          dotnet restore ChampionBoxing.csproj
 
       # --- Build C# project ---
       - name: Build C# Project
         run: |
           cd ${{ env.PROJECT_PATH }}
-          /opt/dotnet/dotnet build ChampionBoxing.csproj -c Release --no-restore
+          dotnet build ChampionBoxing.csproj -c Release --no-restore
 
       # --- Export Android APK ---
       - name: Export Android APK (Debug)
-        run: |
-          cd ${{ env.PROJECT_PATH }}
-          /tmp/godot/godot --headless --export-release "Android" builds/ChampionBoxing.apk
-
-      # --- Upload APK as Artifact ---
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ChampionBoxing-APK
-          path: builds/ChampionBoxing.apk
-          retention-days: 30
-
-      # --- Create Release (on tag push) ---
-      - name: Create Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
-        with:
-          files: builds/ChampionBoxing.apk
-          generate_release_notes: true
