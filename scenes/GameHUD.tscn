@@ -1,0 +1,151 @@
+[gd_scene load_steps=3 format=3 uid="//uid3"]
+
+[ext_resource type="Script" path="res://src/UI/GameHUD.cs" id="1"]
+
+[node name="GameHUD" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="TopBar" type="HBoxContainer" parent="."]
+anchors_preset = 7
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+
+[node name="Player1Panel" type="VBoxContainer" parent="TopBar"]
+[node name="Player1Name" type="Label" parent="TopBar/Player1Panel"]
+text = "PLAYER 1"
+horizontal_alignment = 0
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Player1HealthBG" type="HBoxContainer" parent="TopBar/Player1Panel"]
+[node name="Player1HealthBar" type="ProgressBar" parent="TopBar/Player1Panel/Player1HealthBG"]
+min_value = 0.0
+max_value = 100.0
+value = 100.0
+custom_minimum_size = Vector2(200, 20)
+
+[node name="Player1StaminaBar" type="ProgressBar" parent="TopBar/Player1Panel/Player1HealthBG"]
+min_value = 0.0
+max_value = 100.0
+value = 100.0
+custom_minimum_size = Vector2(200, 10)
+theme_override_colors/fill = Color(0.2, 0.8, 1, 1)
+
+[node name="Spacer" type="Control" parent="TopBar"]
+custom_minimum_size = Vector2(100, 0)
+
+[node name="TimerLabel" type="Label" parent="TopBar"]
+text = "1:30"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
+
+[node name="RoundLabel" type="Label" parent="TopBar"]
+text = "ROUND 1 / 3"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1)
+
+[node name="Spacer2" type="Control" parent="TopBar"]
+custom_minimum_size = Vector2(100, 0)
+
+[node name="Player2Panel" type="VBoxContainer" parent="TopBar"]
+[node name="Player2Name" type="Label" parent="TopBar/Player2Panel"]
+text = "PLAYER 2"
+horizontal_alignment = 2
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+
+[node name="Player2HealthBG" type="HBoxContainer" parent="TopBar/Player2Panel"]
+[node name="Player2HealthBar" type="ProgressBar" parent="TopBar/Player2Panel/Player2HealthBG"]
+min_value = 0.0
+max_value = 100.0
+value = 100.0
+custom_minimum_size = Vector2(200, 20)
+
+[node name="Player2StaminaBar" type="ProgressBar" parent="TopBar/Player2Panel/Player2HealthBG"]
+min_value = 0.0
+max_value = 100.0
+value = 100.0
+custom_minimum_size = Vector2(200, 10)
+theme_override_colors/fill = Color(0.2, 0.8, 1, 1)
+
+[node name="BottomControls" type="HBoxContainer" parent="."]
+anchors_preset = 12
+offset_left = 20.0
+offset_bottom = -20.0
+offset_right = -20.0
+
+[node name="LeftControls" type="VBoxContainer" parent="BottomControls"]
+[node name="MoveStick" type="TouchScreenButton" parent="BottomControls/LeftControls"]
+text = ""
+custom_minimum_size = Vector2(120, 120)
+texture_normal = ExtResource("2")
+
+[node name="RightControls" type="VBoxContainer" parent="BottomControls"]
+layout_direction = 3
+[node name="ActionButtons" type="HBoxContainer" parent="BottomControls/RightControls"]
+[node name="BlockButton" type="TouchScreenButton" parent="BottomControls/RightControls/ActionButtons"]
+text = "BLOCK"
+custom_minimum_size = Vector2(80, 60)
+theme_override_font_sizes/font_size = 16
+
+[node name="DodgeButton" type="TouchScreenButton" parent="BottomControls/RightControls/ActionButtons"]
+text = "DODGE"
+custom_minimum_size = Vector2(80, 60)
+theme_override_font_sizes/font_size = 16
+
+[node name="PunchButtons" type="HBoxContainer" parent="BottomControls/RightControls"]
+[node name="LightPunchButton" type="TouchScreenButton" parent="BottomControls/RightControls/PunchButtons"]
+text = "JAB"
+custom_minimum_size = Vector2(100, 80)
+theme_override_font_sizes/font_size = 20
+
+[node name="HeavyPunchButton" type="TouchScreenButton" parent="BottomControls/RightControls/PunchButtons"]
+text = "CROSS"
+custom_minimum_size = Vector2(100, 80)
+theme_override_font_sizes/font_size = 20
+
+[node name="PauseButton" type="Button" parent="."]
+anchors_preset = 9
+offset_right = -20.0
+offset_top = 20.0
+text = "||"
+custom_minimum_size = Vector2(60, 60)
+theme_override_font_sizes/font_size = 24
+
+[node name="PauseMenu" type="VBoxContainer" parent="."]
+visible = false
+anchors_preset = 15
+offset_left = 100.0
+offset_top = 100.0
+offset_right = -100.0
+offset_bottom = -100.0
+
+[node name="PauseBG" type="ColorRect" parent="PauseMenu"]
+anchors_preset = 15
+color = Color(0, 0, 0, 0.8)
+
+[node name="PauseTitle" type="Label" parent="PauseMenu"]
+text = "PAUSED"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
+
+[node name="ResumeButton" type="Button" parent="PauseMenu"]
+text = "RESUME"
+custom_minimum_size = Vector2(200, 60)
+theme_override_font_sizes/font_size = 28
+
+[node name="QuitButton" type="Button" parent="PauseMenu"]
+text = "QUIT TO MENU"
+custom_minimum_size = Vector2(200, 60)
+theme_override_font_sizes/font_size = 24
+
+[resource type="Texture2D" id="2"]
+width = 120
+height = 120
+format = 4
+data = "Base64 placeholder for virtual joystick texture"

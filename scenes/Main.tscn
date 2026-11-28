@@ -1,0 +1,18 @@
+[gd_scene load_steps=6 format=3 uid="//uid6"]
+
+[ext_resource type="Script" path="res://src/Gameplay/GameMode.cs" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/GameHUD.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/Arena.tscn" id="4"]
+
+[node name="Main" type="Node2D"]
+
+[node name="GameMode" type="Node"]
+script = ExtResource("1")
+PlayerScene = ExtResource("2")
+
+[node name="Arena" type="Node2D" parent="."]
+instance = ExtResource("4")
+
+[node name="GameHUD" type="CanvasLayer" parent="."]
+instance = ExtResource("3")

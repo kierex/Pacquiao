@@ -1,0 +1,124 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:  # Manual trigger from GitHub UI
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build APK (Godot 4.3 + .NET 8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    env:
+      GODOT_VERSION: "4.3"
+      DOTNET_VERSION: "8.0.x"
+      PROJECT_PATH: "."
+
+    steps:
+      # --- Checkout ---
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # --- Setup .NET 8 ---
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # --- Setup Java 17 (for Android) ---
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # --- Setup Android SDK ---
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          api-level: 34
+          ndk-version: r26d
+          build-tools-version: 34.0.0
+
+      # --- Cache Godot ---
+      - name: Cache Godot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.local/share/godot
+            /tmp/godot
+          key: godot-${{ env.GODOT_VERSION }}-${{ runner.os }}-${{ hashFiles('**/project.godot') }}
+          restore-keys: |
+            godot-${{ env.GODOT_VERSION }}-${{ runner.os }}-
+
+      # --- Download Godot 4.3 Headless + Export Templates ---
+      - name: Download Godot 4.3 Headless
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/godot
+          cd /tmp/godot
+          wget -q https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          mv Godot_v4.3-stable_linux.x86_64 godot
+          chmod +x godot
+
+      - name: Download Export Templates
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/godot/templates
+          cd /tmp/godot/templates
+          wget -q https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          unzip -q Godot_v4.3-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          mv templates/* ~/.local/share/godot/export_templates/4.3.stable/
+
+      # --- Generate Debug Keystore ---
+      - name: Generate Debug Keystore
+        run: |
+          mkdir -p ~/.local/share/godot/app_userdata/ChampionBoxing
+          keytool -genkeypair \
+            -alias androiddebugkey \
+            -keypass android \
+            -keystore ~/.local/share/godot/app_userdata/ChampionBoxing/debug.keystore \
+            -storepass android \
+            -dname "CN=Android Debug,O=Android,C=US" \
+            -keyalg RSA -keysize 2048 -validity 10000
+
+      # --- Restore .NET packages ---
+      - name: Restore .NET packages
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          /opt/dotnet/dotnet restore ChampionBoxing.csproj
+
+      # --- Build C# project ---
+      - name: Build C# Project
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          /opt/dotnet/dotnet build ChampionBoxing.csproj -c Release --no-restore
+
+      # --- Export Android APK ---
+      - name: Export Android APK (Debug)
+        run: |
+          cd ${{ env.PROJECT_PATH }}
+          /tmp/godot/godot --headless --export-release "Android" builds/ChampionBoxing.apk
+
+      # --- Upload APK as Artifact ---
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChampionBoxing-APK
+          path: builds/ChampionBoxing.apk
+          retention-days: 30
+
+      # --- Create Release (on tag push) ---
+      - name: Create Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v1
+        with:
+          files: builds/ChampionBoxing.apk
+          generate_release_notes: true

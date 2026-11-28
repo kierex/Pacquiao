@@ -1,0 +1,96 @@
+[gd_scene load_steps=5 format=3 uid="//uid5"]
+
+[ext_resource type="Script" path="res://src/Gameplay/Player.cs" id="1"]
+[sub_resource type="RectangleShape2D" id="2"]
+size = Vector2(60, 140)
+
+[sub_resource type="RectangleShape2D" id="3"]
+size = Vector2(80, 160)
+
+[sub_resource type="RectangleShape2D" id="4"]
+size = Vector2(50, 120)
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+animation = "idle"
+frame = 0
+frame_progress = 0.0
+playing = true
+speed_scale = 1.0
+offset = Vector2(0, -70)
+z_index = 1
+
+[node name="SpriteFrames" type="SpriteFrames" parent="AnimatedSprite2D"]
+anims = {
+"idle": {
+"frames": [],
+"loop": true,
+"speed": 8.0
+},
+"walk": {
+"frames": [],
+"loop": true,
+"speed": 10.0
+},
+"jump": {
+"frames": [],
+"loop": false,
+"speed": 12.0
+},
+"fall": {
+"frames": [],
+"loop": false,
+"speed": 12.0
+},
+"light_punch": {
+"frames": [],
+"loop": false,
+"speed": 20.0
+},
+"heavy_punch": {
+"frames": [],
+"loop": false,
+"speed": 15.0
+},
+"block": {
+"frames": [],
+"loop": true,
+"speed": 6.0
+},
+"dodge": {
+"frames": [],
+"loop": false,
+"speed": 18.0
+},
+"hurt": {
+"frames": [],
+"loop": false,
+"speed": 15.0
+}
+}
+
+[node name="Hitbox" type="Area2D" parent="."]
+position = Vector2(50, -70)
+monitoring = true
+monitorable = false
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("4")
+disabled = true
+
+[node name="Hurtbox" type="Area2D" parent="."]
+position = Vector2(0, -70)
+monitoring = false
+monitorable = true
+collision_layer = 2
+collision_mask = 1
+
+[node name="CollisionShape2D_2" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("3")
+
+[node name="CollisionShape2D_3" type="CollisionShape2D" parent="."]
+shape = SubResource("2")
