@@ -57,18 +57,17 @@ jobs:
           path: |
             ~/.local/share/godot
             /tmp/godot
-          key: godot-mono-fix1-${{ env.GODOT_VERSION_FULL }}-${{ runner.os }}-${{ hashFiles('**/project.godot') }}
+          key: godot-mono-fix2-${{ env.GODOT_VERSION_FULL }}-${{ runner.os }}-${{ hashFiles('**/project.godot') }}
           restore-keys: |
-            godot-mono-fix1-${{ env.GODOT_VERSION_FULL }}-${{ runner.os }}-
+            godot-mono-fix2-${{ env.GODOT_VERSION_FULL }}-${{ runner.os }}-
 
       - name: Download and install Godot 4.3 Mono
         if: steps.cache-godot.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
-
-          mkdir -p /tmp/godot/mono
-          cd /tmp/godot/mono
+          mkdir -p /tmp/godot
+          cd /tmp/godot
 
           wget --retry-connrefused --tries=5 \
             "https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_mono_linux_x86_64.zip" \
@@ -76,10 +75,12 @@ jobs:
 
           unzip -q godot-mono.zip
 
-          godot_binary="$(find . -type f -name 'Godot*' ! -name '*.zip' -print -quit)"
+          godot_binary="$(find . -type f -perm /111 -name 'Godot*' -print -quit)"
           if [[ -z "$godot_binary" ]]; then
-            echo "Could not find the Godot executable in the downloaded archive."
-            echo "Archive contents:"
+            godot_binary="$(find . -type f -name 'Godot*' -print -quit)"
+          fi
+          if [[ -z "$godot_binary" ]]; then
+            echo "Could not find the Godot executable."
             unzip -Z1 godot-mono.zip
             exit 1
           fi
@@ -92,7 +93,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           mkdir -p /tmp/godot/templates
           cd /tmp/godot/templates
 
@@ -106,15 +106,13 @@ jobs:
           if [[ -d templates ]]; then
             cp -R templates/. ~/.local/share/godot/export_templates/4.3.stable/
           else
-            echo "The export-template archive did not contain a templates directory."
+            echo "Export-template archive structure was unexpected."
             unzip -Z1 export_templates.tpz
             exit 1
           fi
 
-      - name: Verify Godot installation and templates
-        shell: bash
+      - name: Verify Godot installation
         run: |
-          set -euo pipefail
           test -x /tmp/godot/godot
           test -d ~/.local/share/godot/export_templates/4.3.stable
           /tmp/godot/godot --headless --version
@@ -159,10 +157,3 @@ jobs:
           name: ChampionBoxing-APK
           path: ${{ env.PROJECT_PATH }}/builds/ChampionBoxing.apk
           retention-days: 30
-
-      - name: Create Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v1
-        with:
-          files: ${{ env.PROJECT_PATH }}/builds/ChampionBoxing.apk
-          generate_release_notes: true
