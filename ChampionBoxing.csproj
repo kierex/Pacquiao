@@ -10,16 +10,6 @@
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="GodotSharp" Version="4.3.0" />
-    <PackageReference Include="GodotSharp.SourceGenerators" Version="4.3.0" PrivateAssets="all" />
-  </ItemGroup>
-
-  <ItemGroup Condition="'$(GodotTargetPlatform)' == 'android'">
-    <PackageReference Include="Xamarin.AndroidX.Core.Core" Version="1.12.0" />
-    <PackageReference Include="Xamarin.GooglePlayServices.Basement" Version="123.1.0" />
-  </ItemGroup>
-
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <Optimize>true</Optimize>
     <DebugType>pdbonly</DebugType>
