@@ -6,7 +6,7 @@
     <RootNamespace>ChampionBoxing</RootNamespace>
     <AssemblyName>ChampionBoxing</AssemblyName>
     <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <ImplicitUsings>disable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
 
